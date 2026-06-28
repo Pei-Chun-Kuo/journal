@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="每日日誌">
+<title>每日日誌</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f4;
+    --bg3: #eeece8;
+    --text: #1a1a18;
+    --text2: #6b6b68;
+    --text3: #9a9a97;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --success-bg: #eaf3de;
+    --success-border: rgba(99,153,34,0.4);
+    --success-text: #3b6d11;
+    --info-bg: #e6f1fb;
+    --info-border: rgba(55,138,221,0.4);
+    --info-text: #185fa5;
+    --danger-bg: #fcebeb;
+    --danger-border: rgba(226,75,74,0.4);
+    --danger-text: #a32d2d;
+    --warning-bg: #faeeda;
+    --warning-text: #854f0b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c;
+      --bg2: #2a2a28;
+      --bg3: #333330;
+      --text: #f0ede8;
+      --text2: #a8a8a4;
+      --text3: #6e6e6a;
+      --border: rgba(255,255,255,0.12);
+      --border2: rgba(255,255,255,0.22);
+      --success-bg: #173404;
+      --success-border: rgba(99,153,34,0.4);
+      --success-text: #c0dd97;
+      --info-bg: #042c53;
+      --info-border: rgba(55,138,221,0.4);
+      --info-text: #b5d4f4;
+      --danger-bg: #501313;
+      --danger-border: rgba(226,75,74,0.4);
+      --danger-text: #f7c1c1;
+      --warning-bg: #412402;
+      --warning-text: #fac775;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
+  .app { max-width: 600px; margin: 0 auto; padding: 12px 12px 80px; }
+
+  /* header */
+  .header { background: var(--bg); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; text-align: center; border: 0.5px solid var(--border); }
+  .header-animals { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px; }
+  .header-center { flex: 1; }
+  .date-display { font-size: 17px; font-weight: 600; color: var(--text); }
+  .date-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .mood-row { display: flex; gap: 4px; justify-content: center; margin-top: 10px; }
+  .mood-row input[type=radio] { display: none; }
+  .mood-row label { font-size: 24px; cursor: pointer; padding: 4px 8px; border-radius: var(--radius-sm); border: 0.5px solid transparent; transition: all .15s; display: inline-block; }
+  .mood-row input[type=radio]:checked + label { border-color: var(--border2); background: var(--bg2); }
+
+  /* cards */
+  .card { background: var(--bg); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; border: 0.5px solid var(--border); }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; gap: 7px; }
+  .card-title i { font-size: 17px; }
+
+  /* gratitude */
+  .g-item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .g-num { font-size: 13px; color: var(--text3); min-width: 18px; }
+  .g-item input { flex: 1; font-size: 14px; padding: 8px 10px; border-radius: var(--radius-sm); border: 0.5px solid var(--border); background: var(--bg2); color: var(--text); outline: none; }
+  .g-item input:focus { border-color: var(--border2); background: var(--bg); }
+
+  /* todo */
+  .todo-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .todo-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; cursor: pointer; }
+  .todo-row input { flex: 1; font-size: 14px; padding: 8px 10px; border-radius: var(--radius-sm); border: 0.5px solid var(--border); background: var(--bg2); color: var(--text); outline: none; }
+  .todo-row input:focus { border-color: var(--border2); background: var(--bg); }
+  .todo-row input.done { text-decoration: line-through; color: var(--text3); }
+  .chk-circle { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border2); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; }
+  .chk-circle.on { background: var(--success-bg); border-color: var(--success-border); }
+  .chk-circle.on i { color: var(--success-text); }
+
+  /* water */
+  .water-main { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
+  .water-num-wrap { text-align: center; min-width: 80px; }
+  .water-num { font-size: 32px; font-weight: 700; color: #185fa5; line-height: 1; }
+  .water-unit { font-size: 11px; color: var(--text3); }
+  .water-adj { display: flex; gap: 8px; margin-top: 6px; justify-content: center; }
+  .adj-btn { width: 34px; height: 34px; border-radius: 50%; border: 0.5px solid var(--border2); background: var(--bg2); color: var(--text); cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; transition: background .15s; }
+  .adj-btn:active { background: var(--bg3); }
+  .cups-row { display: flex; gap: 5px; flex-wrap: wrap; flex: 1; }
+  .cup { width: 28px; height: 36px; border: 2px solid var(--border2); border-radius: 0 0 6px 6px; border-top: none; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; cursor: pointer; background: var(--bg); transition: border-color .2s; }
+  .cup.on { border-color: #378add; }
+  .cup-fill { width: 100%; background: #85b7eb; transition: height .3s; }
+  .progress-bar { height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width .3s; }
+  .water-info { display: flex; justify-content: space-between; margin-top: 5px; }
+
+  /* supplements */
+  .meal-block { margin-bottom: 14px; }
+  .meal-title { font-size: 12px; font-weight: 600; color: var(--text2); display: flex; align-items: center; gap: 5px; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 0.5px solid var(--border); }
+  .meal-title i { font-size: 14px; }
+  .supp-row { display: flex; align-items: center; gap: 10px; padding: 6px 2px; border-bottom: 0.5px solid var(--border); }
+  .supp-row:last-child { border-bottom: none; }
+  .supp-name { flex: 1; font-size: 13px; color: var(--text); }
+  .dose-badge { font-size: 11px; color: var(--text3); background: var(--bg2); border-radius: 10px; padding: 2px 8px; white-space: nowrap; }
+  .supp-chk { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: all .15s; }
+  .supp-chk.on { background: var(--success-bg); border-color: var(--success-border); }
+  .supp-chk.on i { color: var(--success-text); }
+  .supp-summary { font-size: 12px; color: var(--text3); text-align: right; }
+
+  /* vocab */
+  .tabs { display: flex; gap: 4px; margin-bottom: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tab-btn { padding: 6px 14px; font-size: 13px; border-radius: 20px; border: 0.5px solid var(--border); background: none; color: var(--text2); cursor: pointer; white-space: nowrap; transition: all .15s; }
+  .tab-btn.active { background: var(--info-bg); border-color: var(--info-border); color: var(--info-text); }
+  .flip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .flip-card { border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 10px 10px 12px; cursor: pointer; transition: all .2s; position: relative; min-height: 60px; }
+  .flip-card.fl { background: var(--bg2); }
+  .flip-card.kn { border-color: var(--success-border); background: var(--success-bg); }
+  .flip-card.kn .f-en { color: var(--success-text); }
+  .f-en { font-size: 14px; font-weight: 600; color: var(--text); }
+  .f-ph { font-size: 10px; color: #ba7517; margin-top: 1px; display: none; }
+  .f-zh { font-size: 12px; color: var(--text2); margin-top: 2px; display: none; }
+  .flip-card.fl .f-ph, .flip-card.fl .f-zh,
+  .flip-card.kn .f-ph, .flip-card.kn .f-zh { display: block; }
+  .spk-btn { position: absolute; top: 6px; right: 6px; background: none; border: none; cursor: pointer; color: var(--text3); font-size: 16px; padding: 2px; border-radius: 4px; transition: color .15s; }
+  .spk-btn:active { color: #378add; }
+  .quiz-box { border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 16px; text-align: center; }
+  .quiz-word { font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .quiz-ph { font-size: 12px; color: #ba7517; margin-bottom: 10px; }
+  .quiz-listen { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text2); padding: 4px 12px; border: 0.5px solid var(--border); border-radius: 20px; cursor: pointer; margin-bottom: 12px; background: var(--bg2); }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .quiz-opt { padding: 10px 8px; font-size: 14px; cursor: pointer; border-radius: var(--radius-sm); border: 0.5px solid var(--border); background: var(--bg2); color: var(--text); transition: all .15s; }
+  .quiz-opt:active { opacity: .7; }
+  .quiz-opt.correct { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
+  .quiz-opt.wrong { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .match-col { display: flex; flex-direction: column; gap: 6px; }
+  .match-item { padding: 9px 8px; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; text-align: center; transition: all .15s; background: var(--bg2); color: var(--text); }
+  .match-item.sel { background: var(--info-bg); border-color: var(--info-border); color: var(--info-text); }
+  .match-item.mat { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); pointer-events: none; }
+  .match-item.wrg { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+  .vocab-hint { font-size: 11px; color: var(--text3); margin-bottom: 8px; line-height: 1.5; }
+
+  /* word detail popup */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; align-items: flex-end; }
+  .overlay.show { display: flex; }
+  .detail-sheet { background: var(--bg); border-radius: var(--radius) var(--radius) 0 0; padding: 20px; width: 100%; max-height: 80vh; overflow-y: auto; }
+  .detail-en { font-size: 28px; font-weight: 700; color: var(--text); text-align: center; }
+  .detail-ph { font-size: 14px; color: #ba7517; text-align: center; margin: 4px 0 8px; }
+  .detail-zh { font-size: 18px; color: var(--text2); text-align: center; margin-bottom: 14px; }
+  .detail-btns { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+  .spk-big { display: flex; align-items: center; gap: 6px; padding: 8px 18px; border: 0.5px solid var(--border2); border-radius: 20px; cursor: pointer; font-size: 13px; color: var(--text); background: var(--bg2); transition: all .15s; }
+  .spk-big:active { background: var(--info-bg); color: var(--info-text); }
+  .detail-tip { background: var(--warning-bg); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; color: var(--warning-text); line-height: 1.6; margin-bottom: 14px; }
+  .close-btn { width: 100%; padding: 12px; border-radius: var(--radius-sm); border: 0.5px solid var(--border); background: var(--bg2); color: var(--text); font-size: 14px; cursor: pointer; }
+
+  /* add button */
+  .add-row { display: flex; align-items: center; gap: 6px; padding: 8px 4px; cursor: pointer; color: var(--text3); font-size: 13px; border-radius: var(--radius-sm); transition: background .15s; border: 0.5px dashed var(--border2); justify-content: center; margin-top: 4px; }
+  .add-row:active { background: var(--bg2); }
+
+  /* export/import toolbar */
+  .toolbar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 0.5px solid var(--border); padding: 10px 16px; display: flex; gap: 8px; justify-content: center; z-index: 50; }
+  .tool-btn { display: flex; align-items: center; gap: 5px; padding: 8px 16px; border-radius: 20px; border: 0.5px solid var(--border2); background: var(--bg2); color: var(--text2); font-size: 13px; cursor: pointer; transition: all .15s; }
+  .tool-btn:active { background: var(--bg3); }
+  .tool-btn.primary { background: var(--info-bg); border-color: var(--info-border); color: var(--info-text); }
+  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #1d9e75; color: white; padding: 8px 18px; border-radius: 20px; font-size: 13px; z-index: 200; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  /* quiz score */
+  .quiz-score { font-size: 12px; color: var(--text3); text-align: right; margin-bottom: 8px; }
+
+  /* progress labels */
+  .prog-label { font-size: 11px; color: var(--text3); }
+
+  /* hidden */
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-animals">
+      <svg width="52" height="52" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+        <ellipse cx="30" cy="38" rx="18" ry="15" fill="#F4C0D1"/>
+        <ellipse cx="30" cy="34" rx="12" ry="11" fill="#FBEAF0"/>
+        <circle cx="27" cy="33" r="2" fill="#993556"/><circle cx="33" cy="33" r="2" fill="#993556"/>
+        <path d="M27 38 Q30 41 33 38" stroke="#993556" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <ellipse cx="19" cy="30" rx="6" ry="5" fill="#F4C0D1"/><ellipse cx="41" cy="30" rx="6" ry="5" fill="#F4C0D1"/>
+      </svg>
+      <div class="header-center">
+        <div class="date-display" id="dateDisplay"></div>
+        <div class="date-sub">今天也要元氣滿滿喔！</div>
+      </div>
+      <svg width="52" height="52" viewBox="0 0 60 60" fill="none" aria-hidden="true">
+        <ellipse cx="30" cy="38" rx="18" ry="15" fill="#CECBF6"/>
+        <ellipse cx="30" cy="34" rx="12" ry="11" fill="#EEEDFE"/>
+        <circle cx="27" cy="33" r="2" fill="#534AB7"/><circle cx="33" cy="33" r="2" fill="#534AB7"/>
+        <path d="M27 38 Q30 41 33 38" stroke="#534AB7" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <ellipse cx="19" cy="30" rx="6" ry="5" fill="#CECBF6"/><ellipse cx="41" cy="30" rx="6" ry="5" fill="#CECBF6"/>
+        <path d="M24 22 C22 16 26 13 30 17 C34 13 38 16 36 22" fill="#AFA9EC"/>
+      </svg>
+    </div>
+    <div class="mood-row">
+      <input type="radio" name="mood" id="md1" onchange="saveAll()"><label for="md1">😄</label>
+      <input type="radio" name="mood" id="md2" onchange="saveAll()"><label for="md2">😊</label>
+      <input type="radio" name="mood" id="md3" onchange="saveAll()"><label for="md3">😐</label>
+      <input type="radio" name="mood" id="md4" onchange="saveAll()"><label for="md4">😔</label>
+      <input type="radio" name="mood" id="md5" onchange="saveAll()"><label for="md5">😴</label>
+    </div>
+  </div>
+
+  <!-- Gratitude -->
+  <div class="card">
+    <div class="card-title"><i class="ti ti-heart" style="color:#D4537E"></i> 今日感恩清單</div>
+    <div id="gList"></div>
+    <div class="add-row" onclick="addG()"><i class="ti ti-plus"></i> 新增感恩項目</div>
+  </div>
+
+  <!-- Todo -->
+  <div class="card">
+    <div class="card-title"><i class="ti ti-checkbox" style="color:#1D9E75"></i> 代辦事項</div>
+    <div id="tList"></div>
+    <div class="add-row" onclick="addT()"><i class="ti ti-plus"></i> 新增代辦事項</div>
+  </div>
+
+  <!-- Water -->
+  <div class="card">
+    <div class="card-title"><i class="ti ti-droplet" style="color:#378ADD"></i> 今日喝水量</div>
+    <div class="water-main">
+      <div class="water-num-wrap">
+        <div class="water-num" id="wNum">0</div>
+        <div class="water-unit">ml</div>
+        <div class="water-adj">
+          <div class="adj-btn" onclick="adjW(-250)">−</div>
+          <div class="adj-btn" onclick="adjW(250)">＋</div>
+        </div>
+      </div>
+      <div class="cups-row" id="cupsRow"></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="wBar" style="width:0%;background:#378ADD"></div></div>
+    <div class="water-info">
+      <span class="prog-label">目標 55kg × 33ml = <b>1815 ml</b></span>
+      <span class="prog-label" id="wPct">0%</span>
+    </div>
+  </div>
+
+  <!-- Supplements -->
+  <div class="card">
+    <div class="card-title"><i class="ti ti-pill" style="color:#7F77DD"></i> 紐崔萊保健食品</div>
+    <div id="suppWrap"></div>
+    <div class="supp-summary">今日完成 <span id="sDone">0</span> / <span id="sTotal">0</span> 項</div>
+  </div>
+
+  <!-- Vocab -->
+  <div class="card">
+    <div class="card-title"><i class="ti ti-vocabulary" style="color:#BA7517"></i> 英文單字 × 遊戲 × 發音</div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchV('flip',this)">翻牌記憶</button>
+      <button class="tab-btn" onclick="switchV('quiz',this)">選擇測驗</button>
+      <button class="tab-btn" onclick="switchV('match',this)">配對遊戲</button>
+    </div>
+
+    <div id="vFlip">
+      <div class="vocab-hint">點卡片翻面 → 再點聽音標 → 第三下標記學會 ✓</div>
+      <div class="flip-grid" id="flipGrid"></div>
+      <div class="progress-bar"><div class="progress-fill" id="fProg" style="width:0%;background:#1D9E75"></div></div>
+      <div class="prog-label" style="margin-top:4px;" id="fStat">已學會 0 / 10</div>
+    </div>
+
+    <div id="vQuiz" class="hidden">
+      <div class="quiz-score">得分：<span id="qS">0</span> / <span id="qT">0</span></div>
+      <div class="quiz-box" id="qBox"></div>
+    </div>
+
+    <div id="vMatch" class="hidden">
+      <div class="vocab-hint">點左欄英文 → 點右欄中文配對，成功會播放發音</div>
+      <div class="match-grid"><div class="match-col" id="mEn"></div><div class="match-col" id="mZh"></div></div>
+      <div class="prog-label" style="margin-top:8px;" id="mStat">配對 0 / 5</div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- Word Detail Sheet -->
+<div class="overlay" id="overlay" onclick="closeDetail(event)">
+  <div class="detail-sheet">
+    <div class="detail-en" id="dEn"></div>
+    <div class="detail-ph" id="dPh"></div>
+    <div class="detail-zh" id="dZh"></div>
+    <div class="detail-btns">
+      <div class="spk-big" onclick="speakWord(curWord,1.0)"><i class="ti ti-volume"></i> 正常速度</div>
+      <div class="spk-big" onclick="speakWord(curWord,0.6)"><i class="ti ti-player-play"></i> 慢速</div>
+    </div>
+    <div class="detail-tip" id="dTip"></div>
+    <button class="close-btn" onclick="closeDetail()">關閉</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <div class="tool-btn" onclick="exportData()"><i class="ti ti-download" style="font-size:16px"></i> 匯出備份</div>
+  <div class="tool-btn primary" onclick="document.getElementById('importFile').click()"><i class="ti ti-upload" style="font-size:16px"></i> 匯入還原</div>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
+</div>
+
+<script>
+// ── Data ──────────────────────────────────────────────
+const WORDS = [
+  {en:"Gratitude", zh:"感恩",    ph:"/ˈɡræt.ɪ.tjuːd/", tip:"grat- 源自拉丁文「感謝」，記：grateful → gratitude"},
+  {en:"Serenity",  zh:"寧靜",    ph:"/səˈren.ɪ.ti/",   tip:"sere- 想像平靜的海 serene sea"},
+  {en:"Resilience",zh:"韌性",    ph:"/rɪˈzɪl.i.əns/",  tip:"re-sil- 彈回來（bounce back）的能力"},
+  {en:"Abundance", zh:"豐盛",    ph:"/əˈbʌn.dəns/",    tip:"abund- 源自拉丁文「溢出」，豐沛到溢出"},
+  {en:"Mindful",   zh:"正念的",  ph:"/ˈmaɪnd.fʊl/",   tip:"mind（心智）+ ful（充滿），充滿覺知"},
+  {en:"Flourish",  zh:"茁壯",    ph:"/ˈflʌr.ɪʃ/",     tip:"flower（花）的動詞變體，像花一樣盛開"},
+  {en:"Cherish",   zh:"珍惜",    ph:"/ˈtʃer.ɪʃ/",     tip:"cher- 源自法文 cher「親愛的」"},
+  {en:"Optimism",  zh:"樂觀",    ph:"/ˈɒp.tɪ.mɪz.əm/",tip:"optim- 源自拉丁文 optimus「最好的」"},
+  {en:"Nourish",   zh:"滋養",    ph:"/ˈnʌr.ɪʃ/",      tip:"nour- 與 nutrition（營養）同根"},
+  {en:"Radiant",   zh:"光彩的",  ph:"/ˈreɪ.di.ənt/",  tip:"radi- 像光線（ray）向外放射"}
+];
+
+const MEALS = [
+  {id:"wake",   label:"睡醒空腹", icon:"ti-alarm",      color:"#1D9E75",
+   items:[{name:"益生菌",dose:"1 包"}]},
+  {id:"morning",label:"早餐後",   icon:"ti-sun",        color:"#BA7517",
+   items:[{name:"維生素 C",dose:"1 顆"},{name:"B 群",dose:"2 顆"},{name:"維生素 D",dose:"2 顆"},{name:"維生素 A",dose:"4 顆"},{name:"魚油",dose:"1 顆"}]},
+  {id:"noon",   label:"午餐後",   icon:"ti-sun-high",   color:"#639922",
+   items:[{name:"維生素 C",dose:"1 顆"},{name:"B 群",dose:"2 顆"},{name:"維生素 D",dose:"2 顆"},{name:"維生素 A",dose:"4 顆"},{name:"魚油",dose:"1 顆"}]},
+  {id:"dinner", label:"晚餐後",   icon:"ti-moon-stars", color:"#7F77DD",
+   items:[{name:"維生素 C",dose:"1 顆"},{name:"B 群",dose:"2 顆"},{name:"維生素 D",dose:"2 顆"},{name:"維生素 A",dose:"4 顆"},{name:"魚油",dose:"1 顆"}]},
+  {id:"sleep",  label:"睡前",     icon:"ti-moon",       color:"#534AB7",
+   items:[{name:"益生菌",dose:"1 包"}]},
+];
+
+// ── State ─────────────────────────────────────────────
+let state = {
+  mood: "",
+  gratitude: ["","",""],
+  todos: [
+    {id:1, text:"晨間冥想 10 分鐘", done:false, pri:1},
+    {id:2, text:"準備健康午餐",     done:false, pri:1},
+    {id:3, text:"運動 30 分鐘",     done:false, pri:1}
+  ],
+  water: 0,
+  supps: {},
+  flipKnown: []
+};
+MEALS.forEach(m => { state.supps[m.id] = {}; m.items.forEach((_,i) => state.supps[m.id][i] = false); });
+
+let curWord = "";
+let todoIdSeq = 10;
+
+// ── LocalStorage ──────────────────────────────────────
+function getTodayKey() {
+  const d = new Date();
+  return `journal_${d.getFullYear()}_${d.getMonth()+1}_${d.getDate()}`;
+}
+function saveAll() {
+  localStorage.setItem(getTodayKey(), JSON.stringify(state));
+}
+function loadToday() {
+  const raw = localStorage.getItem(getTodayKey());
+  if (!raw) return;
+  try {
+    const saved = JSON.parse(raw);
+    Object.assign(state, saved);
+    // ensure supps structure
+    MEALS.forEach(m => {
+      if (!state.supps[m.id]) state.supps[m.id] = {};
+      m.items.forEach((_,i) => { if (state.supps[m.id][i] === undefined) state.supps[m.id][i] = false; });
+    });
+  } catch(e) {}
+}
+
+// ── Export / Import ───────────────────────────────────
+function exportData() {
+  const all = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k.startsWith("journal_")) all[k] = JSON.parse(localStorage.getItem(k));
+  }
+  const blob = new Blob([JSON.stringify(all, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  const d = new Date();
+  a.download = `journal_backup_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}.json`;
+  a.click();
+  showToast("備份已下載！");
+}
+function importData(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const all = JSON.parse(e.target.result);
+      Object.entries(all).forEach(([k,v]) => localStorage.setItem(k, JSON.stringify(v)));
+      loadToday(); renderAll();
+      showToast("匯入成功！資料已還原");
+    } catch { showToast("檔案格式錯誤"); }
+    input.value = "";
+  };
+  reader.readAsText(file);
+}
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// ── Date ──────────────────────────────────────────────
+function initDate() {
+  const d = new Date();
+  const wd = ["日","一","二","三","四","五","六"];
+  document.getElementById("dateDisplay").textContent =
+    `${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日（週${wd[d.getDay()]}）`;
+}
+
+// ── Mood ──────────────────────────────────────────────
+function renderMood() {
+  if (!state.mood) return;
+  const el = document.getElementById(state.mood);
+  if (el) el.checked = true;
+}
+document.querySelectorAll("input[name=mood]").forEach(r => {
+  r.addEventListener("change", () => { state.mood = r.id; saveAll(); });
+});
+
+// ── Gratitude ─────────────────────────────────────────
+function renderG() {
+  const l = document.getElementById("gList"); l.innerHTML = "";
+  state.gratitude.forEach((val, i) => {
+    const row = document.createElement("div"); row.className = "g-item";
+    row.innerHTML = `<span class="g-num">${i+1}.</span>
+      <input type="text" value="${esc(val)}" placeholder="今天感恩的事…" oninput="state.gratitude[${i}]=this.value;saveAll()">`;
+    l.appendChild(row);
+  });
+}
+function addG() {
+  state.gratitude.push("");
+  renderG(); saveAll();
+  const inputs = document.querySelectorAll("#gList input");
+  inputs[inputs.length-1].focus();
+}
+
+// ── Todo ──────────────────────────────────────────────
+const PRI_COLORS = ["#E24B4A","#BA7517","#1D9E75"];
+function renderT() {
+  const l = document.getElementById("tList"); l.innerHTML = "";
+  state.todos.forEach(item => {
+    const row = document.createElement("div"); row.className = "todo-row";
+    row.innerHTML = `
+      <div class="todo-dot" style="background:${PRI_COLORS[item.pri]}" onclick="cycP(${item.id})" title="切換優先度"></div>
+      <input type="text" value="${esc(item.text)}" placeholder="待辦事項…" class="${item.done?'done':''}"
+        oninput="updT(${item.id},this.value)">
+      <div class="chk-circle${item.done?' on':''}" onclick="togT(${item.id})">
+        <i class="ti ti-check" style="font-size:14px;color:${item.done?'var(--success-text)':'var(--border2)'}"></i>
+      </div>`;
+    l.appendChild(row);
+  });
+}
+function addT() {
+  const id = ++todoIdSeq;
+  state.todos.push({id, text:"", done:false, pri:1});
+  renderT(); saveAll();
+  const inputs = document.querySelectorAll("#tList input");
+  inputs[inputs.length-1].focus();
+}
+function togT(id) { const t = state.todos.find(x=>x.id===id); if(t){t.done=!t.done;renderT();saveAll();} }
+function cycP(id) { const t = state.todos.find(x=>x.id===id); if(t){t.pri=(t.pri+1)%3;renderT();saveAll();} }
+function updT(id,v) { const t = state.todos.find(x=>x.id===id); if(t){t.text=v;saveAll();} }
+
+// ── Water ─────────────────────────────────────────────
+const W_TARGET = 1815;
+function initWater() {
+  const row = document.getElementById("cupsRow"); row.innerHTML = "";
+  for (let i = 0; i < 8; i++) {
+    const c = document.createElement("div"); c.className = "cup"; c.id = "cup"+i;
+    c.innerHTML = `<div class="cup-fill" id="cf${i}" style="height:0%"></div>`;
+    c.onclick = () => { state.water = (state.water === (i+1)*250) ? i*250 : (i+1)*250; renderW(); saveAll(); };
+    row.appendChild(c);
+  }
+  renderW();
+}
+function adjW(d) { state.water = Math.max(0, Math.min(4000, state.water+d)); renderW(); saveAll(); }
+function renderW() {
+  document.getElementById("wNum").textContent = state.water;
+  const cups = Math.floor(state.water/250);
+  for (let i = 0; i < 8; i++) {
+    const cup = document.getElementById("cup"+i);
+    const fill = document.getElementById("cf"+i);
+    if (i < cups) { cup.classList.add("on"); fill.style.height="75%"; }
+    else { cup.classList.remove("on"); fill.style.height="0%"; }
+  }
+  const pct = Math.min(100, Math.round(state.water/W_TARGET*100));
+  document.getElementById("wBar").style.width = pct+"%";
+  document.getElementById("wPct").textContent = pct+"%";
+}
+
+// ── Supplements ───────────────────────────────────────
+function renderSupps() {
+  const wrap = document.getElementById("suppWrap"); wrap.innerHTML = "";
+  MEALS.forEach(m => {
+    const sec = document.createElement("div"); sec.className = "meal-block";
+    const rows = m.items.map((item,i) => {
+      const on = state.supps[m.id][i];
+      return `<div class="supp-row">
+        <span class="supp-name">${item.name}</span>
+        <span class="dose-badge">${item.dose}</span>
+        <div class="supp-chk${on?' on':''}" onclick="togS('${m.id}',${i})">
+          ${on?`<i class="ti ti-check" style="font-size:13px;color:var(--success-text)"></i>`:''}
+        </div></div>`;
+    }).join("");
+    sec.innerHTML = `<div class="meal-title"><i class="ti ${m.icon}" style="color:${m.color}"></i>${m.label}</div>${rows}`;
+    wrap.appendChild(sec);
+  });
+  let done=0, total=0;
+  MEALS.forEach(m => m.items.forEach((_,i) => { total++; if(state.supps[m.id][i]) done++; }));
+  document.getElementById("sDone").textContent = done;
+  document.getElementById("sTotal").textContent = total;
+}
+function togS(mealId, i) {
+  state.supps[mealId][i] = !state.supps[mealId][i];
+  renderSupps(); saveAll();
+}
+
+// ── Speech ────────────────────────────────────────────
+function speakWord(word, rate=1.0) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(word);
+  u.lang = "en-US"; u.rate = rate; u.pitch = 1.0;
+  const vs = window.speechSynthesis.getVoices();
+  const v = vs.find(x=>x.lang==="en-US") || vs.find(x=>x.lang.startsWith("en"));
+  if (v) u.voice = v;
+  window.speechSynthesis.speak(u);
+}
+
+// ── Flip ──────────────────────────────────────────────
+let fKnown = new Set();
+function initFlip() {
+  fKnown = new Set(state.flipKnown||[]);
+  const g = document.getElementById("flipGrid"); g.innerHTML = "";
+  WORDS.forEach((w, i) => {
+    const c = document.createElement("div");
+    c.className = "flip-card" + (fKnown.has(i)?" kn":"");
+    c.innerHTML = `<button class="spk-btn" onclick="speakW(event,${i})" aria-label="播放發音"><i class="ti ti-volume"></i></button>
+      <div class="f-en">${w.en}</div><div class="f-ph">${w.ph}</div><div class="f-zh">${w.zh}</div>`;
+    c.addEventListener("click", () => flipCard(i, c));
+    g.appendChild(c);
+  });
+  updF();
+}
+function speakW(e, i) { e.stopPropagation(); speakWord(WORDS[i].en); }
+function flipCard(i, c) {
+  if (c.classList.contains("kn")) { fKnown.delete(i); c.classList.remove("kn","fl"); }
+  else if (c.classList.contains("fl")) {
+    fKnown.add(i); c.classList.add("kn"); speakWord(WORDS[i].en);
+    showDetail(i);
+  } else { c.classList.add("fl"); speakWord(WORDS[i].en); }
+  state.flipKnown = [...fKnown]; saveAll(); updF();
+}
+function updF() {
+  const n = fKnown.size;
+  document.getElementById("fProg").style.width = Math.round(n/10*100)+"%";
+  document.getElementById("fStat").textContent = "已學會 "+n+" / 10";
+}
+
+// ── Word Detail ───────────────────────────────────────
+function showDetail(i) {
+  const w = WORDS[i]; curWord = w.en;
+  document.getElementById("dEn").textContent = w.en;
+  document.getElementById("dPh").textContent = w.ph;
+  document.getElementById("dZh").textContent = w.zh;
+  document.getElementById("dTip").innerHTML = "<b>記憶技巧：</b>" + w.tip;
+  document.getElementById("overlay").classList.add("show");
+}
+function closeDetail(e) {
+  if (e && e.target !== document.getElementById("overlay")) return;
+  document.getElementById("overlay").classList.remove("show");
+  window.speechSynthesis && window.speechSynthesis.cancel();
+}
+
+// ── Quiz ──────────────────────────────────────────────
+let qs=0, qt=0, qi=0, qOrder=[];
+function initQuiz() {
+  qs=0; qt=0; qOrder=[...Array(10).keys()].sort(()=>Math.random()-.5); qi=0;
+  document.getElementById("qS").textContent="0"; document.getElementById("qT").textContent="0";
+  showQ();
+}
+function showQ() {
+  if (qi >= qOrder.length) {
+    document.getElementById("qBox").innerHTML = `<div class="quiz-word">測驗完成！</div>
+      <div style="font-size:15px;color:var(--text2);margin:8px 0">得分：${qs} / ${qt}</div>
+      <button onclick="initQuiz()" style="padding:8px 20px;border-radius:20px;border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-size:14px;cursor:pointer;">再來一次</button>`;
+    return;
+  }
+  const w = WORDS[qOrder[qi]];
+  const opts = [...WORDS.filter((_,i)=>i!==qOrder[qi]).sort(()=>Math.random()-.5).slice(0,3), w].sort(()=>Math.random()-.5);
+  document.getElementById("qBox").innerHTML = `
+    <div class="quiz-word">${w.en}</div>
+    <div class="quiz-ph">${w.ph}</div>
+    <div class="quiz-listen" onclick="speakWord('${w.en}')"><i class="ti ti-volume" style="font-size:14px"></i> 聽發音</div>
+    <div class="quiz-options">${opts.map(o=>`<button class="quiz-opt" onclick="ansQ('${o.zh}','${w.zh}',this,'${w.en}')">${o.zh}</button>`).join("")}</div>`;
+  setTimeout(()=>speakWord(w.en), 300);
+}
+function ansQ(c, cor, btn, word) {
+  qt++;
+  if (c===cor) { qs++; btn.classList.add("correct"); }
+  else { btn.classList.add("wrong"); document.querySelectorAll(".quiz-opt").forEach(b=>{if(b.textContent===cor)b.classList.add("correct");}); }
+  document.getElementById("qS").textContent = qs;
+  document.getElementById("qT").textContent = qt;
+  document.querySelectorAll(".quiz-opt").forEach(b=>b.disabled=true);
+  qi++;
+  setTimeout(()=>{ speakWord(word); setTimeout(showQ,800); }, 400);
+}
+
+// ── Match ─────────────────────────────────────────────
+let mSel=null, mPaired=0;
+function initMatch() {
+  mSel=null; mPaired=0;
+  const sample = [...Array(10).keys()].sort(()=>Math.random()-.5).slice(0,5);
+  const en = document.getElementById("mEn"); en.innerHTML="";
+  const zh = document.getElementById("mZh"); zh.innerHTML="";
+  [...sample].sort(()=>Math.random()-.5).forEach(i=>{
+    const el=document.createElement("div"); el.className="match-item";
+    el.innerHTML=`${WORDS[i].en} <i class="ti ti-volume" style="font-size:11px;opacity:.5" onclick="speakWord('${WORDS[i].en}');event.stopPropagation()"></i>`;
+    el.dataset.idx=i; el.dataset.side="en"; el.onclick=()=>selM(el); en.appendChild(el);
+  });
+  [...sample].sort(()=>Math.random()-.5).forEach(i=>{
+    const el=document.createElement("div"); el.className="match-item";
+    el.textContent=WORDS[i].zh; el.dataset.idx=i; el.dataset.side="zh"; el.onclick=()=>selM(el); zh.appendChild(el);
+  });
+  document.getElementById("mStat").textContent = "配對 0 / 5";
+}
+function selM(el) {
+  if (el.classList.contains("mat")) return;
+  if (!mSel) { el.classList.add("sel"); mSel=el; return; }
+  if (mSel===el) { el.classList.remove("sel"); mSel=null; return; }
+  if (mSel.dataset.side===el.dataset.side) { mSel.classList.remove("sel"); mSel=el; el.classList.add("sel"); return; }
+  if (mSel.dataset.idx===el.dataset.idx) {
+    const idx=parseInt(mSel.dataset.idx);
+    [mSel,el].forEach(e=>{e.classList.remove("sel");e.classList.add("mat");});
+    mPaired++; document.getElementById("mStat").textContent="配對 "+mPaired+" / 5";
+    speakWord(WORDS[idx].en);
+    if (mPaired===5) setTimeout(()=>{document.getElementById("mStat").textContent="全部完成！重新開始…";initMatch();},1800);
+  } else {
+    mSel.classList.add("wrg"); el.classList.add("wrg");
+    setTimeout(()=>{[mSel,el].forEach(e=>e.classList.remove("sel","wrg"));mSel=null;},600);
+    return;
+  }
+  mSel=null;
+}
+
+// ── Tab Switch ────────────────────────────────────────
+function switchV(mode, btn) {
+  document.querySelectorAll(".tab-btn").forEach(t=>t.classList.remove("active")); btn.classList.add("active");
+  ["vFlip","vQuiz","vMatch"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  if (mode==="flip") { document.getElementById("vFlip").classList.remove("hidden"); initFlip(); }
+  if (mode==="quiz") { document.getElementById("vQuiz").classList.remove("hidden"); initQuiz(); }
+  if (mode==="match") { document.getElementById("vMatch").classList.remove("hidden"); initMatch(); }
+}
+
+// ── Helpers ───────────────────────────────────────────
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
+
+// ── Render All ────────────────────────────────────────
+function renderAll() {
+  renderMood();
+  renderG();
+  renderT();
+  renderW();
+  renderSupps();
+  initFlip();
+}
+
+// ── Init ──────────────────────────────────────────────
+window.speechSynthesis && window.speechSynthesis.getVoices();
+initDate();
+loadToday();
+initWater();
+renderAll();
+</script>
+</body>
+</html>
